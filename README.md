@@ -1,0 +1,44 @@
+# Trazas for PixInsight
+
+[Guía en español](README.es.md) · [Download the beta](https://github.com/Vasallo94/PixInsight-Trazas/releases) · [MIT](LICENSE)
+
+Recover trails that disappeared during stacking. Mark a moving object's path in a registered exposure and see it over your processed deep-sky image. You can combine trails from several exposures, inspect reconstructed gaps and keep the original files untouched.
+
+**5.2.0 beta 1** · PJSR, PixInsight 1.9.6 with V8 · Tested on macOS ARM64. Other systems have yet to be verified. No external modules, catalogues or online services required.
+
+## First composite
+
+Unzip the release and keep `lib/` beside `Trazas.js`. Choose **Script → Execute Script File…** in PixInsight and open `Trazas.js`. The top-right menu switches between English and Spanish.
+
+| Input | What to select |
+| --- | --- |
+| Processed image | Your stretched image, before cropping or resizing |
+| Linear integration | A stack in which rejection removed the trail |
+| Registered sub | A calibrated, aligned linear exposure that shows the trail |
+
+Use single-image XISF, FITS or TIFF files. All must have the same dimensions and pixel scale. Use mono or debayered RGB without alpha. The two linear images must have matching registration and comparable brightness scales. The script samples green in RGB and the single channel in mono.
+
+1. Choose **Mark on image**. The overview shows positive differences between the sub and the stack. Click near one end, then click the trail centre in the 1:1 detail. Repeat at the other end. Alternatively enter four zero-based coordinates, e.g. `120 350 1650 720`, measured from the top left.
+2. Click **Add trail**. Change the sub or integration as needed and repeat. **Edit** moves an item back into the form. **Create** includes any coordinates still in the form. The queue lasts for this run only.
+3. Start with zero offsets. If the processed base shifted, ΔX moves right and ΔY down in whole pixels, before optional 180° rotation. Other transformations require prior alignment.
+4. Click **Create**. Inspect the three new 32-bit floating-point views at 1:1. Save your chosen versions separately in PixInsight.
+
+| View | Contents |
+| --- | --- |
+| Montaje | Screen blend of the processed image and the reconstructed trails at the selected opacity |
+| Trazas | Grayscale trail layer before opacity. Intersections retain the brighter contribution |
+| Puentes | Brightness of explicit gap fills in the winning profile, zero elsewhere |
+
+New views do not inherit the original metadata, WCS or embedded ICC profile. Check **Assign sRGB** only for a base already encoded in sRGB. This assigns a profile without converting colour values.
+
+## Choosing a profile
+
+- **Single trail (5.1)** measures local centre, brightness and width every 3 px around a smoothed profile. Aim for at least 100 px of clear trail. **Bridge short gaps** allows compatible model nodes up to 84 px apart. Disable it for flashing objects. The mask only marks explicit bridges over node intervals longer than 12 px. The rest of the profile is also modelled.
+- **Separate branch (5.2)** searches for local peaks along each marked path independently. Mark each branch separately. Start with a 4 px radius and peak 0 for automatic estimation. Reduce the radius if a neighbouring line leaks in. For a known residual of 0.002, enter 2000. This mode skips explicit gap filling.
+- If a trail is missing, check registration, exposure scale and endpoints. The console reports each segment in queue order. Very faint, wide, short, curved or saturated trails may fail. Split curves into straighter sections. Compare apparent flashes and star crossings with the original exposures.
+
+**Scientific limits.** This is an illustrative reconstruction of accumulated paths. It requires manual selection and does not identify objects. Use original exposures for astrometry, photometry and timing. A blank bridge mask does not imply raw measurements.
+
+## Development
+
+Run `node --test tests/profiles.test.js` with Node.js 20+ from the repository root. Tests use synthetic signals and need no dependencies. PixInsight is required for the user interface and image I/O. To report issues, include platform, PixInsight build, image geometry, mode and steps. Remove private paths and location data from logs.

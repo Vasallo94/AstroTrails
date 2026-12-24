@@ -1,0 +1,10 @@
+.DS_Store
+*.xisf
+*.fit
+*.fits
+*.fts
+*.tif
+*.tiff
+*.zip
+dist/
+node_modules/
