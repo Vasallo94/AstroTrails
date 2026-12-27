@@ -1,0 +1,11 @@
+name: Feature request / Propuesta
+description: Suggest an improvement. You can write in English or Spanish.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do?
+      description: Describe the problem first and then your idea, if you have one.
+    validations:
+      required: true

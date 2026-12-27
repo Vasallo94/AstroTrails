@@ -1,0 +1,31 @@
+name: Test report / Informe de prueba
+description: Tell us how it worked with your system, camera or images. You can write in English or Spanish.
+labels: [test report]
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [macOS (Apple Silicon), Linux x64, Windows x64]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: AstroTrails and PixInsight versions
+    validations:
+      required: true
+  - type: input
+    id: images
+    attributes:
+      label: Images
+      description: Camera, size, mono or RGB, exposure time and number of frames.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: Did it load? Which trails were found, missed or wrong? Did the composite line up?
+    validations:
+      required: true
