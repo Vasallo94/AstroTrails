@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## 0.9.0 - 2026-12-27
+
 ### Added
 
 - Linux x64 and Windows x64 builds. They pass the automated tests and have not been tried in PixInsight yet.
@@ -14,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Every build uses the public PCL 2.16 release. PixInsight does not need to be installed to compile the module.
 - Tied line candidates are always taken in the same order, so all systems find the same trails.
+- The installation steps ask to restart PixInsight right after installing.
 
 ## 0.8.0 - 2026-12-26
 

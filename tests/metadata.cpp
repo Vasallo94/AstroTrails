@@ -38,7 +38,7 @@ int main(int argc, char** argv)
       return 5;
    bool valid = info->name && info->versionInfo && info->originalFileName &&
       std::strcmp(info->name, "AstroTrails") == 0 &&
-      std::strcmp(info->versionInfo, "PIXINSIGHT_MODULE_VERSION_00.08.00.0001.eng.exp") == 0 &&
+      std::strcmp(info->versionInfo, "PIXINSIGHT_MODULE_VERSION_00.09.00.0001.eng.exp") == 0 &&
       std::u16string(info->originalFileName) == ASTROTRAILS_FILE &&
       info->apiVersion != 0;
    if (valid)

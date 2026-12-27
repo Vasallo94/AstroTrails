@@ -69,7 +69,7 @@ bool RegisteredFrames::Launch(const pcl::MetaProcess& process,
       auto& c = *controls_;
       SetWindowTitle("AstroTrails");
       c.title.EnableRichText();
-      c.title.SetText("<b>AstroTrails</b> &nbsp; 0.8.0");
+      c.title.SetText("<b>AstroTrails</b> &nbsp; 0.9.0");
       c.open.OnClick(static_cast<pcl::Button::click_event_handler>(&RegisteredFrames::OpenSession),*this);
       c.snapshot.OnClick(static_cast<pcl::Button::click_event_handler>(&RegisteredFrames::Export),*this);
       c.review.OnClick(static_cast<pcl::Button::click_event_handler>(&RegisteredFrames::Review), *this);

@@ -40,6 +40,7 @@ Con un paquete firmado:
 
 1. Descomprímelo en una carpeta permanente. Mantén juntos el módulo (`AstroTrails-pxm` terminado en `.dylib`, `.so` o `.dll`) y `AstroTrails-pxm.xsgn`.
 2. En PixInsight abre **Process → Modules → Install Modules**, elige la carpeta, pulsa **Search** y después **Install**.
+3. Reinicia PixInsight antes de hacer nada más. PixInsight 1.9.6 puede cerrarse de forma inesperada si se ejecuta un script entre la instalación y el reinicio.
 
 Para actualizar, desactiva la versión anterior en **Process → Modules → Manage Modules**, reinicia PixInsight e instala la nueva. Guarda antes tu trabajo.
 

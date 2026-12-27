@@ -20,7 +20,7 @@ jobs:
         include:
           - {os: ubuntu-22.04, name: linux-x64, file: AstroTrails-pxm.so, options: -DCMAKE_C_COMPILER=gcc-12 -DCMAKE_CXX_COMPILER=g++-12}
           - {os: windows-2022, name: windows-x64, file: Release/AstroTrails-pxm.dll}
-          - {os: macos-15, name: macos-arm64, file: AstroTrails-pxm.dylib}
+          - {os: macos-26, name: macos-arm64, file: AstroTrails-pxm.dylib}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
