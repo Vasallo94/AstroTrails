@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # Same minimum as PixInsight 1.9.6 and its PCL archives.
 set(CMAKE_OSX_DEPLOYMENT_TARGET 14.0 CACHE STRING "Minimum macOS version")
-project(AstroTrails VERSION 0.8.0 LANGUAGES CXX)
+project(AstroTrails VERSION 0.9.0 LANGUAGES CXX)
 
 set(PCL_ROOT "${PROJECT_SOURCE_DIR}/.build/pcl/_deps/pcl-src" CACHE PATH "Directory containing include/pcl")
 set(PCL_LIB_DIR "${PROJECT_SOURCE_DIR}/.build/pcl/lib" CACHE PATH "PCL static libraries")

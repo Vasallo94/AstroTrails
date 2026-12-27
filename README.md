@@ -40,6 +40,7 @@ With a signed package:
 
 1. Unzip it in a permanent folder. Keep the module (`AstroTrails-pxm` ending in `.dylib`, `.so` or `.dll`) and `AstroTrails-pxm.xsgn` together.
 2. In PixInsight open **Process → Modules → Install Modules**, choose the folder, press **Search** and then **Install**.
+3. Restart PixInsight before doing anything else. PixInsight 1.9.6 can close unexpectedly if a script runs between installing the module and restarting.
 
 To update, disable the old version in **Process → Modules → Manage Modules**, restart PixInsight and install the new one. Save your work first.
 

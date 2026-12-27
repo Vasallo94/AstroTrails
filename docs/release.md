@@ -12,11 +12,11 @@ cmake --build .build/pcl --config Release --parallel
 cmake -S . -B .build/release -DCMAKE_BUILD_TYPE=Release
 cmake --build .build/release --config Release --parallel
 ctest --test-dir .build/release -C Release --output-on-failure --no-tests=error
-mkdir -p dist/0.8.0/macOS-arm64
-cp .build/release/AstroTrails-pxm.dylib dist/0.8.0/macOS-arm64/
+mkdir -p dist/0.9.0/macOS-arm64
+cp .build/release/AstroTrails-pxm.dylib dist/0.9.0/macOS-arm64/
 ```
 
-The Build workflow in GitHub Actions does the same on the three systems and keeps the unsigned modules as artifacts. Download the Linux and Windows modules from the run of the released commit into `dist/0.8.0/linux-x64/` and `dist/0.8.0/windows-x64/`. They have not been loaded in PixInsight yet.
+The Build workflow in GitHub Actions does the same on the three systems and keeps the unsigned modules as artifacts. Download the Linux and Windows modules from the run of the released commit into `dist/0.9.0/linux-x64/` and `dist/0.9.0/windows-x64/`. They have not been loaded in PixInsight yet.
 
 The optional replay executable takes a registered XISF directory, a saved session and its pre-review CSV. It compares catalog and review data without redetecting.
 
@@ -25,7 +25,7 @@ The optional replay executable takes a registered XISF directory, a saved sessio
 Use **Script → Development → CodeSign** on each staged module, or the command below. One key can sign the `.dylib`, `.so` and `.dll` files from the same computer. PixInsight asks for the password of the keys file. Never pass it on the command line.
 
 ```sh
-/Applications/PixInsight/PixInsight.app/Contents/MacOS/PixInsight --sign-module-file="$PWD/dist/0.8.0/macOS-arm64/AstroTrails-pxm.dylib" --xssk-file=/path/to/keys.xssk
+/Applications/PixInsight/PixInsight.app/Contents/MacOS/PixInsight --sign-module-file="$PWD/dist/0.9.0/macOS-arm64/AstroTrails-pxm.dylib" --xssk-file=/path/to/keys.xssk
 ```
 
 Keep the matching AstroTrails-pxm.xsgn beside each module. Rebuilding or changing the module requires signing again. The macOS codesign test is independent.

@@ -55,7 +55,7 @@ Offset Match(const Plane& ref,const Plane& target,int w,int h,bool flip) {
          auto& v=votes[f];
          if(!v.bins[i])continue;
          int x=i%side,y=i/side,total=0,regions=0;
-         if(pass && f==result.reverse && std::abs(x-radius-result.x)<=2 && std::abs(y-radius-result.y)<=2)continue;
+         if(pass && f==int(result.reverse) && std::abs(x-radius-result.x)<=2 && std::abs(y-radius-result.y)<=2)continue;
          for(int j=std::max(0,y-1);j<=std::min(side-1,y+1);++j)
             for(int k=std::max(0,x-1);k<=std::min(side-1,x+1);++k){
                total+=v.bins[j*side+k];regions|=v.regions[j*side+k];
