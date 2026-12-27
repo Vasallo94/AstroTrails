@@ -81,7 +81,7 @@ std::vector<Ridge> Ridges(const std::vector<Profile>& rows){
       auto tail=[&](bool before,std::vector<Peak> core){
          Ridge r{0,0,core};
          for(auto h:peaks)if(before?h.row<left:h.row>right)r.hits.push_back(h);
-         std::sort(r.hits.begin(),r.hits.end(),[](auto a,auto b){return a.row<b.row;});
+         std::stable_sort(r.hits.begin(),r.hits.end(),[](auto a,auto b){return a.row<b.row;});
          if(r.hits.size()<12){r.hits.clear();return r;}
          double x=0,y=0,xx=0,xy=0,n=r.hits.size();
          for(auto h:r.hits){x+=h.row;y+=h.offset;xx+=h.row*h.row;xy+=h.row*h.offset;}

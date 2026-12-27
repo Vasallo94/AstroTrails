@@ -8,12 +8,12 @@
 
 namespace astrotrails {
 Plane LoadPlane(const std::filesystem::path& dir,const Frame& f,int requested) {
-   auto path=dir/f.file;
+   auto path=dir/FromUtf8(f.file);
    const bool full=requested>=0;
    const int channel=full?requested:(f.channels==3?1:0);
    if(channel>=f.channels)throw std::runtime_error("Invalid channel");
-   auto name=pcl::String::UTF8ToUTF16(path.c_str());
-   auto ext=pcl::String::UTF8ToUTF16(path.extension().c_str()).Lowercase();
+   auto name=pcl::String::UTF8ToUTF16(Utf8(path).c_str());
+   auto ext=pcl::String::UTF8ToUTF16(Utf8(path.extension()).c_str()).Lowercase();
    try {
       if(ext==".xisf") {
          pcl::XISFReader reader;

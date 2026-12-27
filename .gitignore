@@ -7,10 +7,12 @@
 *.tiff
 *.zip
 dist/
-node_modules/
 .build/
 build/
 *.xssk
 *.xsgn
 *.dylib
+*.so
+*.dll
+__pycache__/
 *.at-session

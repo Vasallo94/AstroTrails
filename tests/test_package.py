@@ -19,7 +19,7 @@ class PackageTests(unittest.TestCase):
             change = patch.object(obj, name, value)
             change.start()
             self.addCleanup(change.stop)
-        self.source = self.root / "dist" / ("native-" + package.VERSION)
+        self.source = self.root / "dist" / package.VERSION / "macOS-arm64"
         self.source.mkdir(parents=True)
         for doc in package.DOCS:
             path = self.root / doc
@@ -42,7 +42,7 @@ class PackageTests(unittest.TestCase):
 
     def test_local_only(self):
         package.stage(self.root, None, False)
-        path, = self.source.parent.glob("*LOCAL-ONLY.zip")
+        path, = (self.root / "dist").glob("*LOCAL-ONLY.zip")
         with ZipFile(path) as archive:
             names = archive.namelist()
             self.assertTrue(any(n.endswith("ui-en.jpg") for n in names))
@@ -51,6 +51,19 @@ class PackageTests(unittest.TestCase):
                          path.with_suffix(".zip.sha256").read_text().split()[0])
         with self.assertRaises(SystemExit):
             package.stage(self.root, None, False)
+
+    def test_other_systems(self):
+        for ext, platform in ((".so", "linux-x64"), (".dll", "windows-x64")):
+            build = self.root / platform
+            source = self.root / "dist" / package.VERSION / platform
+            for directory in (build, source):
+                directory.mkdir()
+                (directory / (package.NAME + ext)).write_bytes(b"fixture")
+            (source / self.sig.name).write_bytes(self.sig.read_bytes())
+            package.stage(build, None, False)
+            path, = (self.root / "dist").glob(f"*{platform}-LOCAL-ONLY.zip")
+            with ZipFile(path) as archive:
+                self.assertTrue(any(n.endswith(ext) for n in archive.namelist()))
 
     def test_local_signer_rejected(self):
         with self.assertRaisesRegex(SystemExit, "Signer absent"):

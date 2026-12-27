@@ -1,6 +1,7 @@
 #include "Alignment.h"
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 
 namespace astrotrails {
@@ -61,7 +62,7 @@ Offset Match(const Plane& ref,const Plane& target,int w,int h,bool flip) {
             }
          int score=total+v.bins[i];
          if(pass)runner=std::max(runner,score);
-         else if(score>best && total>=8 && total*4>=count && __builtin_popcount(regions)>=3) {
+         else if(score>best && total>=8 && total*4>=count && std::popcount(unsigned(regions))>=3) {
             best=score;result={x-radius,y-radius,bool(f)};
          }
       }

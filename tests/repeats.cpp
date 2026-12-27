@@ -1,4 +1,4 @@
-#include "../../src/detection/Detection.h"
+#include "../src/detection/Detection.h"
 #include <iostream>
 #include <iomanip>
 #include <map>

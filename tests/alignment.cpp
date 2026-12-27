@@ -1,4 +1,4 @@
-#include "../../src/interface/Alignment.h"
+#include "../src/interface/Alignment.h"
 #include <random>
 #include <cmath>
 using namespace astrotrails;

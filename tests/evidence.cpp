@@ -1,4 +1,4 @@
-#include "../../src/detection/Detection.h"
+#include "../src/detection/Detection.h"
 #include <cmath>
 #include <stdexcept>
 #include <string>

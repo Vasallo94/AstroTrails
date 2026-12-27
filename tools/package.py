@@ -10,21 +10,31 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.search(r"project\(AstroTrails VERSION ([\d.]+)", (ROOT / "CMakeLists.txt").read_text())[1]
 NAME = "AstroTrails-pxm"
-DOCS = ("LICENSE", "THIRD_PARTY_NOTICES.txt", "README.md", "README.es.md", "docs/native-detection.md", "docs/release.md")
+PLATFORMS = {".dylib": "macOS-arm64", ".so": "linux-x64", ".dll": "windows-x64"}
+DOCS = ("LICENSE", "THIRD_PARTY_NOTICES.txt", "README.md", "README.es.md", "docs/guide.md", "docs/release.md")
 
 
 def stage(build, database, distribution):
-    source = ROOT / "dist" / ("native-" + VERSION)
-    lib = source / (NAME + ".dylib")
+    found = [ext for ext in PLATFORMS if (build / (NAME + ext)).is_file()]
+    if len(found) != 1:
+        raise SystemExit("Expected one module in " + str(build))
+    ext, = found
+    platform = PLATFORMS[ext]
+    source = ROOT / "dist" / VERSION / platform
+    lib = source / (NAME + ext)
     sig = source / (NAME + ".xsgn")
     for path in (lib, sig):
         if path.is_symlink() or not path.is_file():
             raise SystemExit("Missing regular file: " + path.name)
     if lib.read_bytes() != (build / lib.name).read_bytes():
         raise SystemExit("Staged module differs from the tested build")
-    subprocess.run(["codesign", "--verify", "--strict", lib], check=True)
-    subprocess.run(["lipo", lib, "-verify_arch", "arm64"], check=True)
-    subprocess.run(["ctest", "--test-dir", build, "--no-tests=error", "--output-on-failure"], check=True)
+    if ext == ".dylib":
+        subprocess.run(["codesign", "--verify", "--strict", lib], check=True)
+        subprocess.run(["lipo", lib, "-verify_arch", "arm64"], check=True)
+    if (build / "CMakeCache.txt").is_file():
+        subprocess.run(["ctest", "--test-dir", build, "--no-tests=error", "--output-on-failure"], check=True)
+    else:
+        print("Downloaded module: check that its GitHub Actions run passed")
     # Check metadata only. PixInsight must validate the signature on installation.
     element = ET.parse(sig).find("{http://www.pixinsight.com/xsgn}Signature")
     if element is None or not element.get("developerId") or not element.findtext("{*}CodeSignature", "").strip():
@@ -39,7 +49,7 @@ def stage(build, database, distribution):
         if not any(d.get("id") == element.get("developerId") and d.get("status") == "0" for d in known):
             raise SystemExit("Signer absent or inactive in certified developer database")
     kind = "candidate" if distribution else "LOCAL-ONLY"
-    name = f"AstroTrails-{VERSION}-macOS-arm64-{kind}"
+    name = f"AstroTrails-{VERSION}-{platform}-{kind}"
     archive = ROOT / "dist" / (name + ".zip")
     checksum = archive.with_suffix(".zip.sha256")
     files = {path.name: path for path in (lib, sig)}

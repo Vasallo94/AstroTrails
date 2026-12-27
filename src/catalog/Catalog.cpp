@@ -17,10 +17,10 @@ namespace fs = std::filesystem;
 static Frame Read(const fs::path& path, const std::string& ext)
 {
    Frame f;
-   f.file = path.filename().string();
+   f.file = Utf8(path.filename());
    f.bytes=fs::file_size(path);
    f.modified=fs::last_write_time(path);
-   auto name = pcl::String::UTF8ToUTF16(path.c_str());
+   auto name = pcl::String::UTF8ToUTF16(Utf8(path).c_str());
    pcl::ImageInfo info;
    pcl::FITSKeywordArray keys;
    if (ext == ".xisf") {
@@ -74,7 +74,7 @@ Catalog Scan(const fs::path& dir, Progress progress)
    Catalog c;
    std::vector<fs::path> paths;
    for (const auto& e : fs::directory_iterator(dir)) {
-      if (e.is_symlink() || !e.is_regular_file() || e.path().filename().string().starts_with('.'))
+      if (e.is_symlink() || !e.is_regular_file() || Utf8(e.path().filename()).starts_with('.'))
          continue;
       paths.push_back(e.path());
    }
@@ -83,15 +83,15 @@ Catalog Scan(const fs::path& dir, Progress progress)
    for (const auto& p : paths) {
       if (progress && n%16==0) progress(n,paths.size());
       ++n;
-      auto ext=p.extension().string();
+      auto ext=Utf8(p.extension());
       for (char& ch : ext) if (ch>='A' && ch<='Z') ch+='a'-'A';
       if (ext!=".xisf" && ext!=".fits" && ext!=".fit" && ext!=".fts" && ext!=".tif" && ext!=".tiff") {
          ++c.skipped;
          continue;
       }
       try { c.frames.push_back(Read(p,ext)); }
-      catch (const pcl::Exception& e) { c.errors.push_back(p.filename().string()+" — "+e.Message().ToUTF8().c_str()); }
-      catch (const std::exception& e) { c.errors.push_back(p.filename().string()+" — "+e.what()); }
+      catch (const pcl::Exception& e) { c.errors.push_back(Utf8(p.filename())+" — "+e.Message().ToUTF8().c_str()); }
+      catch (const std::exception& e) { c.errors.push_back(Utf8(p.filename())+" — "+e.what()); }
    }
    std::sort(c.frames.begin(),c.frames.end(),[](const Frame& a,const Frame& b){
       return std::tie(a.date,a.file)<std::tie(b.date,b.file);

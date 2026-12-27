@@ -1,4 +1,4 @@
-#include "../../src/interface/Composite.h"
+#include "../src/interface/Composite.h"
 #include <array>
 #include <cmath>
 #include <stdexcept>

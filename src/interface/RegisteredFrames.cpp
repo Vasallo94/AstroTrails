@@ -20,17 +20,9 @@
 #include <pcl/MetaProcess.h>
 #include <pcl/PushButton.h>
 #include <pcl/Sizer.h>
-#include <CoreFoundation/CoreFoundation.h>
+#include "Language.h"
 
 namespace astrotrails {
-// Spanish when it is the preferred macOS language, English otherwise.
-static bool PrefersSpanish() {
-   auto languages=CFLocaleCopyPreferredLanguages();
-   bool spanish=languages && CFArrayGetCount(languages)>0 &&
-      CFStringHasPrefix(static_cast<CFStringRef>(CFArrayGetValueAtIndex(languages,0)),CFSTR("es"));
-   if(languages)CFRelease(languages);
-   return spanish;
-}
 struct RegisteredFrames::Controls {
    pcl::VerticalSizer layout;
    pcl::HorizontalSizer heading, input, actions;
@@ -270,7 +262,7 @@ void RegisteredFrames::Analyze(pcl::Button&, bool)
    ResetSelection();
    UpdateLabels();
    try {
-      std::filesystem::path dir(c.folder.Text().ToUTF8().c_str());
+      auto dir=FromUtf8(c.folder.Text().ToUTF8().c_str());
       c.results=Detect(c.catalog,[&](const Frame& f){return LoadPlane(dir,f);},
          [&](size_t n,size_t total){
             c.status.SetText(pcl::String().Format(c.spanish ? "Analizando: %zu / %zu" : "Scanning: %zu / %zu",n,total));
@@ -298,7 +290,7 @@ void RegisteredFrames::Review(pcl::Button&, bool)
    c.planes={};
    UpdateLabels();
    try {
-      std::filesystem::path dir(c.folder.Text().ToUTF8().c_str());
+      auto dir=FromUtf8(c.folder.Text().ToUTF8().c_str());
       Validate(c.results,c.catalog,[&](const Frame& f,int channel){return LoadPlane(dir,f,channel);},
          [&](size_t n,size_t total){
             c.status.SetText(pcl::String().Format(c.spanish ? "Validando: %zu / %zu" : "Validating: %zu / %zu",n,total));
@@ -412,7 +404,7 @@ void RegisteredFrames::Render() {
          bool rgb=c.rgb && it->channels==3;
          c.color.Enable(it->channels==3);
          if(it->channels==1)c.color.SetText("Mono");
-         auto dir=std::filesystem::path(c.folder.Text().ToUTF8().c_str());
+         auto dir=FromUtf8(c.folder.Text().ToUTF8().c_str());
          int primary=it->channels==3?1:0;
          if(c.cached!=d.file) {
             c.cached.clear();
@@ -523,7 +515,7 @@ void RegisteredFrames::BuildComposite(pcl::Button&,bool) {
    std::string misaligned;
    try {
       windows.reserve(3);
-      auto dir=std::filesystem::path(c.folder.Text().ToUTF8().c_str());
+      auto dir=FromUtf8(c.folder.Text().ToUTF8().c_str());
       int w,h,n;
       pcl::ICCProfile profile;
       bool hasProfile=false;
@@ -552,7 +544,7 @@ void RegisteredFrames::BuildComposite(pcl::Button&,bool) {
          }
          const bool rgb=master.size()==3;
          layers=Compose(c.catalog,c.results,c.selection,w,h,master,gain,[&](const Frame& f,int k){
-            if(std::filesystem::file_size(dir/f.file)!=f.bytes || std::filesystem::last_write_time(dir/f.file)!=f.modified)
+            if(std::filesystem::file_size(dir/FromUtf8(f.file))!=f.bytes || std::filesystem::last_write_time(dir/FromUtf8(f.file))!=f.modified)
                throw std::runtime_error("Frame changed");
             auto sub=LoadPlane(dir,f,rgb?k:f.channels==3?1:0);
             if(rgb && k!=1)return sub;
@@ -640,7 +632,7 @@ void RegisteredFrames::OpenSession(pcl::Button&,bool)
    dialog.SetCaption(c.open.Text());
    if(!dialog.Execute() || !CanReset())return;
    try {
-      std::ifstream file(dialog.FileName().ToUTF8().c_str(),std::ios::binary|std::ios::ate);
+      std::ifstream file(FromUtf8(dialog.FileName().ToUTF8().c_str()),std::ios::binary|std::ios::ate);
       auto length=file.tellg();
       if(length<=0 || length>64*1024*1024+32)throw std::runtime_error("Invalid size");
       std::string data(size_t(length),'\0');
@@ -676,7 +668,12 @@ void RegisteredFrames::Export(pcl::Button& sender, bool)
    dialog.SetCaption(sender.Text());
    if(!dialog.Execute()) return;
    auto data=session?Serialize(c.catalog,c.results,c.selection,c.detail.CurrentItem(),c.lines,c.rgb):c.selection.Csv(c.results);
-   auto file=std::fopen(dialog.FileName().ToUTF8().c_str(),"wbx");
+   auto path=FromUtf8(dialog.FileName().ToUTF8().c_str());
+#ifdef _WIN32
+   auto file=_wfopen(path.c_str(),L"wbx");
+#else
+   auto file=std::fopen(path.c_str(),"wbx");
+#endif
    if(!file) {
       c.status.SetText(c.spanish ? u"Elige un archivo nuevo con permiso de escritura." : u"Choose a new writable file.");
       return;

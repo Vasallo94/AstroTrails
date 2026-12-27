@@ -21,7 +21,7 @@ bool Refine(Line& line,const std::vector<Point>& points) {
             hits.push_back({p.y*line.c-p.x*line.s,int(j)});
       }
       if(hits.size()<38) return false;
-      std::sort(hits.begin(),hits.end(),[](auto a,auto b){return a.t<b.t;});
+      std::stable_sort(hits.begin(),hits.end(),[](auto a,auto b){return a.t<b.t;});
       // Pick the longest run with support in distinct twelve-pixel intervals.
       size_t first=0,last=0;
       int best=0;
@@ -86,7 +86,8 @@ std::vector<Line> FindLines(std::vector<Point> points,int width,int height) {
          if(bins[i]>=limit && bins[i]>bins[i-1] && bins[i]>=bins[i+1])
             peaks.push_back({bins[i],c,s,(i-offset+0.5)*6});
    }
-   std::sort(peaks.begin(),peaks.end(),[](auto a,auto b){return a.count>b.count;});
+   // std::sort breaks ties differently on each system and would change the results.
+   std::stable_sort(peaks.begin(),peaks.end(),[](auto a,auto b){return a.count>b.count;});
    std::vector<Line> lines;
    int tried=0;
    for(auto v:peaks) {

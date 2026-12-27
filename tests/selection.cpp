@@ -1,4 +1,4 @@
-#include "../../src/interface/Selection.h"
+#include "../src/interface/Selection.h"
 #include <iostream>
 #include <stdexcept>
 using namespace astrotrails;

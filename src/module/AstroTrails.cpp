@@ -10,7 +10,7 @@ public:
       return PCL_MODULE_VERSION_S(00, 08, 00, 0001, eng, exp);
    }
    pcl::IsoString Name() const override { return "AstroTrails"; }
-   pcl::String OriginalFileName() const override { return "AstroTrails-pxm.dylib"; }
+   pcl::String OriginalFileName() const override { return ASTROTRAILS_FILE; }
    pcl::String Author() const override { return "Vasallo94"; }
    pcl::String Copyright() const override { return "Copyright (c) 2026 Vasallo94"; }
    pcl::String Description() const override {
@@ -45,13 +45,13 @@ public:
    }
    bool IsAssignable() const override { return false; }
    bool PrefersGlobalExecution() const override { return true; }
-   pcl::ProcessInterface* DefaultInterface() const override { return interface; }
+   pcl::ProcessInterface* DefaultInterface() const override { return panel; }
    Instance* Create() const override { return new Instance(this); }
    Instance* Clone(const pcl::ProcessImplementation& source) const override {
       auto original = dynamic_cast<const Instance*>(&source);
       return original ? new Instance(*original) : nullptr;
    }
-   RegisteredFrames* interface = nullptr;
+   RegisteredFrames* panel = nullptr;
 };
 }
 
@@ -61,7 +61,7 @@ PCL_MODULE_EXPORT int InstallPixInsightModule(int mode)
       new astrotrails::Module;
       if (mode == pcl::InstallMode::FullInstall) {
          auto process = new astrotrails::Process;
-         process->interface = new astrotrails::RegisteredFrames(*process);
+         process->panel = new astrotrails::RegisteredFrames(*process);
       }
       return 0;
    } catch (...) {
