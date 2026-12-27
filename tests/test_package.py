@@ -18,6 +18,7 @@ class PackageTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        self.commands = []
         for obj, name, value in [(package, "ROOT", self.root),
                                  (package.subprocess, "run", self.run_command)]:
             change = patch.object(obj, name, value)
@@ -35,7 +36,9 @@ class PackageTests(unittest.TestCase):
         (images / "ui-en.jpg").write_bytes(b"fixture")
         (images / "private.jpg").write_bytes(b"excluded")
         (self.source / "private.xssk").touch()
-        for directory in (self.source, self.root):
+        self.build = self.root / ".build/release"
+        self.build.mkdir(parents=True)
+        for directory in (self.source, self.build):
             (directory / (package.NAME + ".dylib")).write_bytes(b"fixture")
         self.sig = self.source / (package.NAME + ".xsgn")
         self.sig.write_text('<xsgn xmlns="http://www.pixinsight.com/xsgn"><Signature developerId="local">'
@@ -45,12 +48,13 @@ class PackageTests(unittest.TestCase):
                            '<Developer id="other" status="0"/></xcdev>\n<Checksum>fixture</Checksum>')
 
     def run_command(self, command, **options):
+        self.commands.append(command[0])
         if command[0] == "gh" and not self.attested:
             raise subprocess.CalledProcessError(1, command)
         return SimpleNamespace(stdout="0" * 40)
 
     def test_local_only(self):
-        package.stage(self.root, None, False)
+        package.stage(self.build, None, False)
         path, = (self.root / "dist").glob("*LOCAL-ONLY.zip")
         with ZipFile(path) as archive:
             names = archive.namelist()
@@ -59,7 +63,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
                          path.with_suffix(".zip.sha256").read_text().split()[0])
         with self.assertRaises(SystemExit):
-            package.stage(self.root, None, False)
+            package.stage(self.build, None, False)
 
     def test_other_systems(self):
         for ext, platform in ((".so", "linux-x64"), (".dll", "windows-x64")):
@@ -76,20 +80,24 @@ class PackageTests(unittest.TestCase):
 
     def test_unverified_download_rejected(self):
         self.attested = False
+        download = self.root / "download"
+        self.build.rename(download)
+        (download / "CMakeCache.txt").touch()  # Must not pass for a local build.
         with self.assertRaises(subprocess.CalledProcessError):
-            package.stage(self.root, None, False)
+            package.stage(download, None, False)
+        self.assertNotIn("ctest", self.commands)
         self.assertFalse(list((self.root / "dist").glob("*.zip")))
 
     def test_local_signer_rejected(self):
         with self.assertRaisesRegex(SystemExit, "Signer absent"):
-            package.stage(self.root, self.db, True)
+            package.stage(self.build, self.db, True)
 
     def test_changed_binary(self):
-        (self.root / (package.NAME + ".dylib")).write_bytes(b"changed")
+        (self.build / (package.NAME + ".dylib")).write_bytes(b"changed")
         with self.assertRaisesRegex(SystemExit, "differs"):
-            package.stage(self.root, None, False)
+            package.stage(self.build, None, False)
 
     def test_signature_required(self):
         self.sig.unlink()
         with self.assertRaisesRegex(SystemExit, "Missing regular file"):
-            package.stage(self.root, None, False)
+            package.stage(self.build, None, False)

@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Linux x64 and Windows x64 builds. They pass the automated tests and have not been tried in PixInsight yet.
 - Automated builds and tests on the three systems.
+- Packages for the three systems. Modules downloaded from GitHub Actions are packaged only if their origin on `main` is verified.
 
 ### Changed
 

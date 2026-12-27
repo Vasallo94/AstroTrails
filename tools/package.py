@@ -32,10 +32,11 @@ def stage(build, database, distribution):
     if ext == ".dylib":
         subprocess.run(["codesign", "--verify", "--strict", lib], check=True)
         subprocess.run(["lipo", lib, "-verify_arch", "arm64"], check=True)
-    if (build / "CMakeCache.txt").is_file():
+    # Trust only the local build folder, never what a download contains.
+    if build.resolve() == (ROOT / ".build/release").resolve():
         subprocess.run(["ctest", "--test-dir", build, "--no-tests=error", "--output-on-failure"], check=True)
     else:
-        # No local build: accept only what the Build workflow made from this commit of main.
+        # Accept only what the Build workflow made from this commit of main.
         commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], check=True,
                                 capture_output=True, text=True).stdout.strip()
         subprocess.run(["gh", "attestation", "verify", lib, "--repo", REPO,
