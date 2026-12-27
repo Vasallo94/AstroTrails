@@ -1,7 +1,9 @@
 """Packaging checks with inert files in a temporary directory."""
 import hashlib
 from pathlib import Path
+import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -10,12 +12,14 @@ from tools import package
 
 
 class PackageTests(unittest.TestCase):
+    attested = True
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         for obj, name, value in [(package, "ROOT", self.root),
-                                 (package.subprocess, "run", lambda *a, **k: None)]:
+                                 (package.subprocess, "run", self.run_command)]:
             change = patch.object(obj, name, value)
             change.start()
             self.addCleanup(change.stop)
@@ -39,6 +43,11 @@ class PackageTests(unittest.TestCase):
         self.db = self.root / "database"
         self.db.write_text('<xcdev xmlns="http://www.pixinsight.com/xcdev">'
                            '<Developer id="other" status="0"/></xcdev>\n<Checksum>fixture</Checksum>')
+
+    def run_command(self, command, **options):
+        if command[0] == "gh" and not self.attested:
+            raise subprocess.CalledProcessError(1, command)
+        return SimpleNamespace(stdout="0" * 40)
 
     def test_local_only(self):
         package.stage(self.root, None, False)
@@ -64,6 +73,12 @@ class PackageTests(unittest.TestCase):
             path, = (self.root / "dist").glob(f"*{platform}-LOCAL-ONLY.zip")
             with ZipFile(path) as archive:
                 self.assertTrue(any(n.endswith(ext) for n in archive.namelist()))
+
+    def test_unverified_download_rejected(self):
+        self.attested = False
+        with self.assertRaises(subprocess.CalledProcessError):
+            package.stage(self.root, None, False)
+        self.assertFalse(list((self.root / "dist").glob("*.zip")))
 
     def test_local_signer_rejected(self):
         with self.assertRaisesRegex(SystemExit, "Signer absent"):

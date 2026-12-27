@@ -10,6 +10,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.search(r"project\(AstroTrails VERSION ([\d.]+)", (ROOT / "CMakeLists.txt").read_text())[1]
 NAME = "AstroTrails-pxm"
+REPO = "Vasallo94/AstroTrails"
 PLATFORMS = {".dylib": "macOS-arm64", ".so": "linux-x64", ".dll": "windows-x64"}
 DOCS = ("LICENSE", "THIRD_PARTY_NOTICES.txt", "README.md", "README.es.md", "docs/guide.md", "docs/release.md")
 
@@ -34,7 +35,12 @@ def stage(build, database, distribution):
     if (build / "CMakeCache.txt").is_file():
         subprocess.run(["ctest", "--test-dir", build, "--no-tests=error", "--output-on-failure"], check=True)
     else:
-        print("Downloaded module: check that its GitHub Actions run passed")
+        # No local build: accept only what the Build workflow made from this commit of main.
+        commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], check=True,
+                                capture_output=True, text=True).stdout.strip()
+        subprocess.run(["gh", "attestation", "verify", lib, "--repo", REPO,
+                        "--signer-workflow", REPO + "/.github/workflows/build.yml",
+                        "--source-ref", "refs/heads/main", "--source-digest", commit], check=True)
     # Check metadata only. PixInsight must validate the signature on installation.
     element = ET.parse(sig).find("{http://www.pixinsight.com/xsgn}Signature")
     if element is None or not element.get("developerId") or not element.findtext("{*}CodeSignature", "").strip():
