@@ -8,3 +8,9 @@
 *.zip
 dist/
 node_modules/
+.build/
+build/
+*.xssk
+*.xsgn
+*.dylib
+*.at-session
