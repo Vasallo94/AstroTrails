@@ -1,6 +1,55 @@
-# Trazas para PixInsight
+# AstroTrails para PixInsight
 
-[English](README.md) · [Descargar la beta](https://github.com/Vasallo94/PixInsight-Trazas/releases) · [Licencia MIT](LICENSE)
+[English](README.md) · [Guía técnica](docs/native-detection.md) · [Compilación y distribución](docs/release.md) · [MIT](LICENSE)
+
+El apilado borra los satélites y aviones que cruzaron tus tomas. AstroTrails los busca en las tomas registradas y los devuelve a tu foto terminada, con su color real y su brillo relativo.
+
+![Pléyades con treinta trazas recuperadas](docs/images/m45-trails.jpg)
+
+Un avión sobre las Pléyades. La línea continua es su luz roja. Los tramos blancos son sus destellos.
+
+![Detalle de la traza de un avión con luz roja y destellos blancos](docs/images/m45-aircraft.jpg)
+
+## Módulo nativo 0.8.0
+
+Módulo C++ experimental para PixInsight 1.9.6 en Mac con Apple Silicon y macOS 14 o posterior. Funciona sin conexión y nunca modifica tus archivos ni las imágenes abiertas.
+
+1. En **Process → AstroTrails → AstroTrails**, elige una carpeta de tomas lineales registradas. Pulsa **Detectar trazas** y luego **Validar a resolución completa**.
+2. Revisa las candidatas en verde o RGB y acepta las que quieras. Guarda una sesión para continuar después. El CSV exporta las mediciones y decisiones.
+3. Elige la foto estirada y su integración lineal. Crea el montaje, la capa de trazas y una máscara editable en vistas nuevas. Guárdalos por separado.
+
+![Panel de AstroTrails con la traza de un avión en revisión](docs/images/panel-es.jpg)
+
+Cada montaje usa trazas de un solo objeto, filtro y tiempo de exposición. Para añadir otro tiempo, usa el primer montaje como foto procesada y repite con la integración correspondiente.
+
+### Instalación
+
+PixInsight solo carga módulos firmados por un desarrollador certificado o por el titular de la licencia de ese ordenador. La descarga firmada se publicará en [Releases](https://github.com/Vasallo94/AstroTrails/releases) cuando se complete la certificación. Hasta entonces puedes [compilar el módulo](docs/release.md) y firmarlo con tu identidad local.
+
+Con un paquete firmado:
+
+1. Descomprímelo en una carpeta permanente. Mantén juntos `AstroTrails-pxm.dylib` y `AstroTrails-pxm.xsgn`.
+2. En PixInsight abre **Process → Modules → Install Modules**, elige la carpeta, pulsa **Search** y después **Install**.
+
+Para actualizar, desactiva la versión anterior en **Process → Modules → Manage Modules**, reinicia PixInsight e instala la nueva. Guarda antes tu trabajo.
+
+Para desinstalarlo, selecciona AstroTrails en **Process → Modules → Manage Modules** y borra después la carpeta.
+
+### Conviene saber
+
+- Las trazas deben ser rectas y medir al menos 300 px. Cada grupo necesita tres tomas o más.
+- El color requiere tomas, integración y foto en RGB. Con cualquier entrada mono, la capa sale en gris.
+- La foto procesada puede estar desplazada hasta 16 px por eje o girada 180°. Alinea antes cualquier otra versión.
+- El brillo sigue una curva comprimida. La reconstrucción es ilustrativa y no sirve para fotometría ni astrometría.
+- El módulo solo escribe las sesiones y los CSV que guardas, donde tú elijas. No se conecta a la red ni abre otros programas.
+
+Probado con tres objetos y cámara en color de un solo observador. Se agradecen pruebas con otras cámaras, datos mono y escalas en [Issues](https://github.com/Vasallo94/AstroTrails/issues). Indica las versiones de PixInsight y macOS, el tamaño de imagen y el mensaje mostrado. Elimina rutas privadas y ubicaciones.
+
+Este producto se basa en software del proyecto PixInsight, desarrollado por Pleiades Astrophoto y sus colaboradores (https://pixinsight.com/). AstroTrails es un proyecto independiente. Consulta los [avisos de terceros](THIRD_PARTY_NOTICES.txt).
+
+## Script anterior Trazas
+
+[English](README.md) · [Versiones del script](https://github.com/Vasallo94/AstroTrails/releases) · [Licencia MIT](LICENSE)
 
 Recupera las trazas que el apilado eliminó. Marca el recorrido de un objeto en una toma registrada y superponlo a tu foto de cielo profundo. Puedes combinar varias exposiciones y revisar los huecos reconstruidos sin modificar los originales.
 

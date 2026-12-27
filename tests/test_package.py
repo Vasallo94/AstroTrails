@@ -1,0 +1,67 @@
+"""Packaging checks with inert files in a temporary directory."""
+import hashlib
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from tools import package
+
+
+class PackageTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for obj, name, value in [(package, "ROOT", self.root),
+                                 (package.subprocess, "run", lambda *a, **k: None)]:
+            change = patch.object(obj, name, value)
+            change.start()
+            self.addCleanup(change.stop)
+        self.source = self.root / "dist" / ("native-" + package.VERSION)
+        self.source.mkdir(parents=True)
+        for doc in package.DOCS:
+            path = self.root / doc
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("test")
+        (self.root / "README.md").write_text("![UI](docs/images/ui-en.jpg)")
+        images = self.root / "docs/images"
+        images.mkdir()
+        (images / "ui-en.jpg").write_bytes(b"fixture")
+        (images / "private.jpg").write_bytes(b"excluded")
+        (self.source / "private.xssk").touch()
+        for directory in (self.source, self.root):
+            (directory / (package.NAME + ".dylib")).write_bytes(b"fixture")
+        self.sig = self.source / (package.NAME + ".xsgn")
+        self.sig.write_text('<xsgn xmlns="http://www.pixinsight.com/xsgn"><Signature developerId="local">'
+                            '<CodeSignature>fixture</CodeSignature></Signature></xsgn>')
+        self.db = self.root / "database"
+        self.db.write_text('<xcdev xmlns="http://www.pixinsight.com/xcdev">'
+                           '<Developer id="other" status="0"/></xcdev>\n<Checksum>fixture</Checksum>')
+
+    def test_local_only(self):
+        package.stage(self.root, None, False)
+        path, = self.source.parent.glob("*LOCAL-ONLY.zip")
+        with ZipFile(path) as archive:
+            names = archive.namelist()
+            self.assertTrue(any(n.endswith("ui-en.jpg") for n in names))
+            self.assertFalse(any("private" in n for n in names))
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                         path.with_suffix(".zip.sha256").read_text().split()[0])
+        with self.assertRaises(SystemExit):
+            package.stage(self.root, None, False)
+
+    def test_local_signer_rejected(self):
+        with self.assertRaisesRegex(SystemExit, "Signer absent"):
+            package.stage(self.root, self.db, True)
+
+    def test_changed_binary(self):
+        (self.root / (package.NAME + ".dylib")).write_bytes(b"changed")
+        with self.assertRaisesRegex(SystemExit, "differs"):
+            package.stage(self.root, None, False)
+
+    def test_signature_required(self):
+        self.sig.unlink()
+        with self.assertRaisesRegex(SystemExit, "Missing regular file"):
+            package.stage(self.root, None, False)
