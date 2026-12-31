@@ -1,26 +1,26 @@
 # AstroTrails for PixInsight
 
-[![Build](https://github.com/Vasallo94/AstroTrails/actions/workflows/build.yml/badge.svg)](https://github.com/Vasallo94/AstroTrails/actions/workflows/build.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PixInsight 1.9.6](https://img.shields.io/badge/PixInsight-1.9.6-informational)](https://pixinsight.com/)
+[Español](README.es.md) · [User guide](docs/guide.md) · [Build and release](docs/release.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Build status](https://github.com/Vasallo94/AstroTrails/actions/workflows/build.yml)
 
-[Español](README.es.md) · [User guide](docs/guide.md) · [Build and release](docs/release.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+AstroTrails is a C++ module that recovers satellite and aircraft trails that disappear during stacking. It finds them in your registered exposures and adds them to your processed image with their color and relative brightness. It works offline and creates new images, leaving the originals untouched.
 
-Stacking removes the satellites and aircraft that crossed your exposures. AstroTrails finds them in the registered subs and draws them back over your finished picture, with their real color and relative brightness.
+## Downloads
+
+[**AstroTrails 0.9.0**](https://github.com/Vasallo94/AstroTrails/releases/tag/v0.9.0) is a public preview for PixInsight 1.9.6. **Enrique Vasallo** (`Vasallo94`), a Certified PixInsight Developer, signed all three modules.
+
+| System | Download | Testing |
+| --- | --- | --- |
+| Windows x64 | [ZIP](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-windows-x64-candidate.zip) · [SHA-256](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-windows-x64-candidate.zip.sha256) | Automated tests passed. In-app testing pending. |
+| Linux x64 | [ZIP](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-linux-x64-candidate.zip) · [SHA-256](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-linux-x64-candidate.zip.sha256) | Automated tests passed. In-app testing pending. |
+| macOS 14 or later, Apple Silicon | [ZIP](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-macOS-arm64-candidate.zip) · [SHA-256](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-macOS-arm64-candidate.zip.sha256) | Installation and loading verified in PixInsight 1.9.6 build 1730. |
+
+[How to install](#install) · [Submit a test report](https://github.com/Vasallo94/AstroTrails/issues/new?template=test_report.yml)
 
 ![Pleiades with thirty recovered trails](docs/images/m45-trails.jpg)
 
 An aircraft over the Pleiades. The steady line is its red light. The white dashes are its strobes.
 
 ![Detail of an aircraft trail with red light and white strobes](docs/images/m45-aircraft.jpg)
-
-AstroTrails is an experimental C++ module for PixInsight 1.9.6. It works offline and never modifies your files or open images.
-
-| System | Status |
-| --- | --- |
-| macOS 14 or later, Apple Silicon | Tested in PixInsight |
-| Linux x64 | Passes the automated tests. Not yet tried in PixInsight |
-| Windows x64 | Passes the automated tests. Not yet tried in PixInsight |
 
 ## Use
 
@@ -34,15 +34,12 @@ Each composite takes trails from a single target, filter and exposure time. For 
 
 ## Install
 
-PixInsight only loads modules signed by a certified developer or by the owner of the license on that computer. A signed download will be published under [Releases](https://github.com/Vasallo94/AstroTrails/releases) once certification is complete. Until then you can [build the module](docs/release.md) and sign it with your own local identity.
+1. Save your work. If AstroTrails is already installed, disable it in **Process → Modules → Manage Modules** and restart PixInsight.
+2. Download the ZIP for your system and extract it to a permanent folder. Keep the module (`.dll`, `.so` or `.dylib`) together with its own `AstroTrails-pxm.xsgn`. Use a separate folder for each platform.
+3. Open **Process → Modules → Install Modules**, choose the folder and click **Search**. Check that PixInsight recognizes the signature from `Vasallo94`. If the identity is unknown, run **Resources → Updates → Check for Updates**, restart and search again.
+4. Once the signature is valid, click **Install** and **restart PixInsight immediately**, before running any scripts. Open **Process → AstroTrails → AstroTrails**.
 
-With a signed package:
-
-1. Unzip it in a permanent folder. Keep the module (`AstroTrails-pxm` ending in `.dylib`, `.so` or `.dll`) and `AstroTrails-pxm.xsgn` together.
-2. In PixInsight open **Process → Modules → Install Modules**, choose the folder, press **Search** and then **Install**.
-3. Restart PixInsight before doing anything else. PixInsight 1.9.6 can close unexpectedly if a script runs between installing the module and restarting.
-
-To update, disable the old version in **Process → Modules → Manage Modules**, restart PixInsight and install the new one. Save your work first.
+Windows and Linux require an x64 CPU with AVX2 and FMA. The macOS module carries a PixInsight signature. It has no Apple Developer ID signature or notarization. If your system blocks the module, keep security protections enabled and [report the problem](https://github.com/Vasallo94/AstroTrails/issues/new?template=bug_report.yml).
 
 To uninstall, select AstroTrails in **Process → Modules → Manage Modules**, then delete the folder.
 
