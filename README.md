@@ -8,8 +8,6 @@ AstroTrails is a C++ module that recovers satellite and aircraft trails that dis
 
 **AstroTrails 0.9.0** is a preview signed by Enrique Vasallo (`Vasallo94`), a Certified PixInsight Developer. PixInsight selects the package for your system. No ZIP download is needed.
 
-If you installed AstroTrails manually, disable that copy in **Process → Modules → Manage Modules** and restart PixInsight first.
-
 Open **Resources → Updates → Manage Repositories → Add** and paste this URL once.
 
 ```text
@@ -25,7 +23,17 @@ Future releases appear in **Check for Updates**. You can confirm installation un
 
 **Compatibility.** Repository installation, restart and trail detection were verified on Apple Silicon with PixInsight 1.9.6 build 1730. macOS 14 or later is required. Windows and Linux require x64 with AVX2 and FMA. Both builds passed automated tests and still need in-app testing. [Submit a test report](https://github.com/Vasallo94/AstroTrails/issues/new?template=test_report.yml).
 
+![Orion Nebula crossed by hundreds of recovered trails](docs/images/m42-trails.jpg)
+
+The Orion Nebula with 412 trails from several nights.
+
+![Horsehead Nebula with several families of diagonal trails](docs/images/ic434-trails.jpg)
+
+The Horsehead Nebula with 67 trails.
+
 ![Pleiades with thirty recovered trails](docs/images/m45-trails.jpg)
+
+The Pleiades with 30 trails.
 
 An aircraft over the Pleiades. The steady line is its red light. The white dashes are its strobes.
 
