@@ -8,8 +8,6 @@ AstroTrails es un módulo de C++ que recupera las trazas de satélites y aviones
 
 **AstroTrails 0.9.0** es una versión preliminar firmada por Enrique Vasallo (`Vasallo94`), desarrollador certificado de PixInsight. PixInsight elige el paquete de tu sistema. No hace falta descargar un ZIP.
 
-Si ya instalaste AstroTrails a mano, desactiva esa copia en **Process → Modules → Manage Modules** y reinicia PixInsight antes de seguir.
-
 Abre **Resources → Updates → Manage Repositories → Add** y pega esta URL una sola vez.
 
 ```text
@@ -25,7 +23,17 @@ Las próximas versiones aparecerán en **Check for Updates**. Puedes comprobar l
 
 **Compatibilidad.** Instalación desde el repositorio, reinicio y detección verificados en un Mac con Apple Silicon y PixInsight 1.9.6 build 1730. Se requiere macOS 14 o posterior. Windows y Linux requieren x64 con AVX2 y FMA. Ambas compilaciones superaron las pruebas automáticas y siguen pendientes de prueba en PixInsight. [Enviar un informe de prueba](https://github.com/Vasallo94/AstroTrails/issues/new?template=test_report.yml).
 
+![Nebulosa de Orión cruzada por cientos de trazas recuperadas](docs/images/m42-trails.jpg)
+
+La nebulosa de Orión con 412 trazas de varias noches.
+
+![Cabeza de Caballo con varias familias de trazas diagonales](docs/images/ic434-trails.jpg)
+
+La Cabeza de Caballo con 67 trazas.
+
 ![Pléyades con treinta trazas recuperadas](docs/images/m45-trails.jpg)
+
+Las Pléyades con 30 trazas.
 
 Un avión sobre las Pléyades. La línea continua es su luz roja. Los tramos blancos son sus destellos.
 
