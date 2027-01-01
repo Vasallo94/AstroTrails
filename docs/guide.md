@@ -2,6 +2,8 @@
 
 This experimental module inspects registered linear frames. It leaves the source images and open views unchanged.
 
+[Install through PixInsight](../README.md#install-in-pixinsight-196) · [Instalación en español](../README.es.md#instalación-en-pixinsight-196)
+
 ## Workflow
 
 1. Open **Process → AstroTrails → AstroTrails**. Choose a directory of registered, debayered images at the same scale. Only the files immediately inside it are considered. The reader accepts a single mono or RGB image per file.
@@ -79,4 +81,4 @@ For group regression tests use `sparse WIDTH HEIGHT --group FILE...` with a sing
 
 ## Development checks
 
-Build PCL and the module as described in [the release procedure](release.md) and run CTest. The sparse test driver consumes width, height and one or more JSON files of flattened integer triples (x, y, quantized signal). It tests the line search independently of the image reader. The synthetic sequence test exercises the complete detector with a memory-backed reader. Signed binaries, personal keys and observation data are excluded from the published source.
+Build PCL and the module as described in [the release procedure](release.md) and run CTest. The sparse test driver consumes width, height and one or more JSON files of flattened integer triples (x, y, quantized signal). It tests the line search independently of the image reader. The synthetic sequence test exercises the complete detector with a memory-backed reader. Signed update packages live in `updates/`. Personal keys and observation data stay out of the repository.

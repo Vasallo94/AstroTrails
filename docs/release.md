@@ -36,7 +36,9 @@ For a private smoke test run `python3 tools/package.py .build/release`. Only tha
 
 For public testing use a certified distribution signature and add `--certified-database /Applications/PixInsight/etc/security/certified-developers.xcdev`. This checks signer metadata only. PixInsight must validate the actual binary and signature. Review macOS distribution requirements separately. Do not bypass security warnings.
 
-## Clean installation and rollback
+## Manual archive testing and rollback
+
+For the public installation path, follow the [repository instructions](../README.md#install-in-pixinsight-196). Use these steps to test a standalone release archive.
 
 1. Save work and sessions. Use a clean test installation with no older AstroTrails registered. Extract the archive to a permanent, versioned directory.
 2. In Process → Modules → Install Modules, select that directory, search and inspect the module version and signature. Install only if PixInsight accepts both. Restart and check that exactly one AstroTrails loads.
