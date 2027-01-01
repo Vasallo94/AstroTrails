@@ -16,3 +16,7 @@ build/
 *.dll
 __pycache__/
 *.at-session
+
+# PixInsight distribution archives only
+!/updates/AstroTrails-*.zip
+/updates/*.xri~
