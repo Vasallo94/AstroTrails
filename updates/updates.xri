@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xri version="1.0">
+   <description>
+      <p>AstroTrails by Enrique Vasallo</p>
+   </description>
+   <metadata id="20270101-astrotrails" releaseDate="20270101">
+      <title>AstroTrails 0.9.0 (preview)</title>
+      <description>
+         <p>Recover satellite and aircraft trails from registered exposures.</p>
+         <p>Recupera trazas de satélites y aviones en tomas registradas.</p>
+      </description>
+   </metadata>
+   <platform os="macosx" arch="arm64" version="1.9.6:1.9.6">
+      <package fileName="AstroTrails-0.9.0-macOS-arm64.zip" type="module" metadata="20270101-astrotrails" sha1="ef65f2935a976c0bfa99a664c137e164b98afd06"/>
+   </platform>
+   <platform os="linux" arch="x64" version="1.9.6:1.9.6">
+      <package fileName="AstroTrails-0.9.0-linux-x64.zip" type="module" metadata="20270101-astrotrails" sha1="f53367a04b9ed9aac47a81fde385a51b6765ef20"/>
+   </platform>
+   <platform os="windows" arch="x64" version="1.9.6:1.9.6">
+      <package fileName="AstroTrails-0.9.0-windows-x64.zip" type="module" metadata="20270101-astrotrails" sha1="9c51dcaf5a68c062e903d9ad00139049ef18e1fb"/>
+   </platform>
+</xri>
+<Signature developerId="Vasallo94" timestamp="2027-01-01T10:43:27.929Z" encoding="Base64">43jEy3pF/ikneG6YUxw/bwoykzHMzj5eDOyYBlQoSKHajKZME+e1ugVh64u2cMiUvGS9lqC++0BSfJvq69rPCA==</Signature>

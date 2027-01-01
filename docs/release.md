@@ -46,4 +46,16 @@ For public testing use a certified distribution signature and add `--certified-d
 
 ## GitHub review
 
-Check the source tree and archive contents, update the status and limitations in both languages, attach the tested candidate and SHA-256 file to a draft release, and obtain approval before publication. Do not include registration samples, keys or sessions. The repository and binary distribution are separate. No automatic update feed is configured.
+Check the source tree and archive contents, update the status and limitations in both languages, attach the tested candidate and SHA-256 file to a draft release, and obtain approval before publication. Do not include registration samples, keys or sessions.
+
+## PixInsight update repository
+
+The repository URL is `https://raw.githubusercontent.com/Vasallo94/AstroTrails/main/updates/`. It serves the signed index and relative packages directly. GitHub Releases keeps the manual installation archives. Release asset links redirect, which PixInsight disallows.
+
+1. For a new release, check the project version in CMakeLists.txt, update the supported core range and preview label in tools/repository.py if needed, and keep the three reviewed candidate ZIPs under dist/candidates/. Record their SHA-256 values from the reviewed release in tools/release.sha256. Never repackage a local-only build.
+2. Run `python3 -m unittest tests.test_package tests.test_repository`. Then run `python3 tools/repository.py dist/candidates dist/repository --build YYYYMMDD` with the UTC release date and a fresh destination. The builder checks the release pins and signer metadata. It copies only each module, its signature and the license notices. Each package targets one OS and architecture. XRI requires SHA-1 for update archive checksums.
+3. In **Script → Development → CodeSign**, choose only the generated updates.xri. Use the folder button to select the certified keys file and enter the password locally. Click **Run**. Every change to the index requires a new signature.
+4. Run `python3 tools/repository.py dist/candidates dist/repository` and inspect the archive listings. The check verifies contents and signature metadata. PixInsight must validate the actual signatures. Keep the backup ending in ~, signing keys and manual ZIPs out of updates/.
+5. Copy the three versioned ZIPs and the signed updates.xri into updates/. Preserve exact bytes. Keep older versioned files available for clients with cached indexes. Never change an archive under a previously published name.
+6. After approval, test the branch-specific raw URL with a trailing slash in an isolated PixInsight installation. Check that the signed update shows the expected version, that exactly one platform package applies and that existing files are preserved. Avoid duplicate manual installations. Remove the test URL when done.
+7. After merging, check all four production URLs without following redirects, compare downloads against the local files, and repeat **Check for Updates** with the stable URL. Record OS, build, installed module version and test result separately. Removing the repository stops update discovery and does not uninstall a module.

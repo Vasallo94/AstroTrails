@@ -4,7 +4,19 @@
 
 AstroTrails is a C++ module that recovers satellite and aircraft trails that disappear during stacking. It finds them in your registered exposures and adds them to your processed image with their color and relative brightness. It works offline and creates new images, leaving the originals untouched.
 
-## Downloads
+## Install
+
+In PixInsight 1.9.6, open **Resources → Updates → Manage Repositories → Add** and paste this address once.
+
+```text
+https://raw.githubusercontent.com/Vasallo94/AstroTrails/main/updates/
+```
+
+Save the changes and run **Resources → Updates → Check for Updates**. Select **AstroTrails**, check the `Vasallo94` signature, click **Apply** and follow the prompts to restart PixInsight. Open **Process → AstroTrails → AstroTrails**. Future updates will use the same repository.
+
+If you installed a manual copy, disable it first in **Process → Modules → Manage Modules** and restart PixInsight. If there is a signature warning, stop and check the URL and your PixInsight updates.
+
+## Manual downloads
 
 [**AstroTrails 0.9.0**](https://github.com/Vasallo94/AstroTrails/releases/tag/v0.9.0) is a public preview for PixInsight 1.9.6. **Enrique Vasallo** (`Vasallo94`), a Certified PixInsight Developer, signed all three modules.
 
@@ -14,7 +26,7 @@ AstroTrails is a C++ module that recovers satellite and aircraft trails that dis
 | Linux x64 | [ZIP](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-linux-x64-candidate.zip) · [SHA-256](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-linux-x64-candidate.zip.sha256) | Automated tests passed. In-app testing pending. |
 | macOS 14 or later, Apple Silicon | [ZIP](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-macOS-arm64-candidate.zip) · [SHA-256](https://github.com/Vasallo94/AstroTrails/releases/download/v0.9.0/AstroTrails-0.9.0-macOS-arm64-candidate.zip.sha256) | Installation and loading verified in PixInsight 1.9.6 build 1730. |
 
-[How to install](#install) · [Submit a test report](https://github.com/Vasallo94/AstroTrails/issues/new?template=test_report.yml)
+[Manual installation](#manual-installation) · [Submit a test report](https://github.com/Vasallo94/AstroTrails/issues/new?template=test_report.yml)
 
 ![Pleiades with thirty recovered trails](docs/images/m45-trails.jpg)
 
@@ -32,7 +44,7 @@ An aircraft over the Pleiades. The steady line is its red light. The white dashe
 
 Each composite takes trails from a single target, filter and exposure time. For a second exposure time, use the first composite as the processed image and repeat with the matching integration.
 
-## Install
+## Manual installation
 
 1. Save your work. If AstroTrails is already installed, disable it in **Process → Modules → Manage Modules** and restart PixInsight.
 2. Download the ZIP for your system and extract it to a permanent folder. Keep the module (`.dll`, `.so` or `.dylib`) together with its own `AstroTrails-pxm.xsgn`. Use a separate folder for each platform.
@@ -41,7 +53,7 @@ Each composite takes trails from a single target, filter and exposure time. For 
 
 Windows and Linux require an x64 CPU with AVX2 and FMA. The macOS module carries a PixInsight signature. It has no Apple Developer ID signature or notarization. If your system blocks the module, keep security protections enabled and [report the problem](https://github.com/Vasallo94/AstroTrails/issues/new?template=bug_report.yml).
 
-To uninstall, select AstroTrails in **Process → Modules → Manage Modules**, then delete the folder.
+To stop receiving updates, remove the URL from **Manage Repositories**. Disable the module under **Process → Modules → Manage Modules**. For a manual installation, delete only the dedicated folder you created for that copy.
 
 ## Good to know
 
